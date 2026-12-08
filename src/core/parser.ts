@@ -355,6 +355,8 @@ export class Parser {
       isConst,
       typeAnnotation,
       name: idToken.lexeme,
+      nameLine: idToken.line,
+      nameColumn: idToken.column,
       initializer,
       line: startToken.line,
       column: startToken.column,

@@ -133,6 +133,8 @@ export interface VarDeclNode extends SourcePosition {
   readonly isConst: boolean;
   readonly typeAnnotation: TypeAnnotation;
   readonly name: string;
+  readonly nameLine: number;
+  readonly nameColumn: number;
   readonly initializer: Expression | null;
   readonly endLine: number;
 }
