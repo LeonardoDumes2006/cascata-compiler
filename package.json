@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "cli": "tsx src/cli/index.ts",
+    "benchmark": "tsx src/cli/benchmark.ts"
   },
   "dependencies": {
     "react": "^19.0.0",
