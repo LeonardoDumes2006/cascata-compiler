@@ -58,9 +58,9 @@ export function MetricsTab({ result, exampleLabel }: MetricsTabProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4 h-full overflow-auto pr-1">
+    <div className="flex flex-col gap-4 h-full overflow-y-auto pr-1 pb-2">
       {/* Barra de ações de exportação */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
           Instrumentação & Métricas (INTERUNI 2026)
         </h3>
@@ -83,7 +83,7 @@ export function MetricsTab({ result, exampleLabel }: MetricsTabProps) {
       </div>
 
       {/* Cards de KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="shrink-0 grid grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
           <div className="text-[11px] text-slate-400 uppercase tracking-wider">
             Tempo Total
@@ -158,7 +158,7 @@ export function MetricsTab({ result, exampleLabel }: MetricsTabProps) {
       </div>
 
       {/* Desempenho por Fase */}
-      <section className="rounded-lg bg-slate-950/70 border border-slate-800 p-3.5 space-y-2.5">
+      <section className="shrink-0 rounded-lg bg-slate-950/70 border border-slate-800 p-3.5 space-y-2.5">
         <h4 className="text-xs font-semibold text-slate-200">
           Tempo Isolado por Fase do Pipeline
         </h4>
@@ -186,7 +186,7 @@ export function MetricsTab({ result, exampleLabel }: MetricsTabProps) {
       </section>
 
       {/* Distribuição de Tokens */}
-      <section className="rounded-lg bg-slate-950/70 border border-slate-800 p-3.5 space-y-2.5">
+      <section className="shrink-0 rounded-lg bg-slate-950/70 border border-slate-800 p-3.5 space-y-2.5">
         <h4 className="text-xs font-semibold text-slate-200">
           Distribuição de Tokens por Categoria
         </h4>

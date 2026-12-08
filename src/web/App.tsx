@@ -98,17 +98,17 @@ export function App() {
     },
     {
       id: 'tokens',
-      label: 'Tabela de Tokens',
+      label: 'Tokens',
       badge: result.metrics.totalTokens,
     },
     {
       id: 'symbols',
-      label: 'Tabela de Símbolos',
+      label: 'Símbolos',
       badge: result.symbolTable.length,
     },
     {
       id: 'codeTable',
-      label: 'Tabela de Códigos',
+      label: 'Códigos',
       badge: result.codeTable.length,
     },
     {
