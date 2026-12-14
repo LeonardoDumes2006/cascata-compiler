@@ -1,3 +1,4 @@
+import { generateAssembly, type AssemblyProgram } from './assembly.js';
 import type { CodeTableEntry, ProgramNode } from './ast.js';
 import {
   filterDiagnosticsBySeverity,
@@ -11,10 +12,17 @@ import { parse } from './parser.js';
 import { analyzeSemantics } from './semantic.js';
 import type { SymbolEntry } from './symbolTable.js';
 import type { Token } from './tokens.js';
+import { executeAssembly, type VmExecutionResult } from './vm.js';
+
+export type ExecutionBackend = 'interpreter' | 'vm';
 
 export interface CompileOptions extends InterpreterOptions {
-  /** Se false, executa apenas Léxico + Sintático + Semântico sem rodar o Interpretador. Padrão: true. */
+  /** Se false, executa apenas Léxico + Sintático + Semântico sem rodar a execução. Padrão: true. */
   readonly execute?: boolean;
+  /** Se false, pula a geração de código Assembly estilo registradores. Padrão: true. */
+  readonly generateAsm?: boolean;
+  /** Motor de execução: 'interpreter' (AST, padrão) ou 'vm' (Assembly de registradores). */
+  readonly backend?: ExecutionBackend;
 }
 
 export interface CompilationResult {
@@ -25,6 +33,9 @@ export interface CompilationResult {
   readonly codeTable: CodeTableEntry[];
   readonly symbolTable: SymbolEntry[];
   readonly unusedSymbols: SymbolEntry[];
+  readonly assembly: AssemblyProgram | null;
+  readonly codegenTimeMs: number;
+  readonly vmResult: VmExecutionResult | null;
   readonly output: string[];
   readonly steps: number;
   readonly halted: boolean;
@@ -75,22 +86,48 @@ export function compile(
     diagnostics.push(...semResult.diagnostics);
   }
 
-  // Fase 4: Interpretador da AST
+  // Fase 4a: Geração de Código Assembly (estilo registradores)
+  let assembly: AssemblyProgram | null = null;
+  let codegenTimeMs = 0;
+
+  const shouldGenerateAsm = options.generateAsm ?? true;
+  if (shouldGenerateAsm && !hasErrors(diagnostics)) {
+    const codegenStart = nowMs();
+    assembly = generateAssembly(parseResult.ast);
+    codegenTimeMs = nowMs() - codegenStart;
+  }
+
+  // Fase 4b: Execução (Interpretador da AST por padrão, ou VM de Registradores)
   let executionTimeMs = 0;
   let output: string[] = [];
   let steps = 0;
   let halted = false;
+  let vmResult: VmExecutionResult | null = null;
 
   const shouldExecute = options.execute ?? true;
+  const backend: ExecutionBackend = options.backend ?? 'interpreter';
   if (shouldExecute && !hasErrors(diagnostics)) {
     const execStart = nowMs();
-    const execResult = interpret(parseResult.ast, options);
-    executionTimeMs = nowMs() - execStart;
+    if (backend === 'vm') {
+      const asm = assembly ?? generateAssembly(parseResult.ast);
+      assembly = asm;
+      const vmExec = executeAssembly(asm, options);
+      executionTimeMs = nowMs() - execStart;
 
-    output = execResult.output;
-    steps = execResult.steps;
-    halted = execResult.halted;
-    diagnostics.push(...execResult.diagnostics);
+      vmResult = vmExec;
+      output = vmExec.output;
+      steps = vmExec.cycles;
+      halted = vmExec.halted;
+      diagnostics.push(...vmExec.diagnostics);
+    } else {
+      const execResult = interpret(parseResult.ast, options);
+      executionTimeMs = nowMs() - execStart;
+
+      output = execResult.output;
+      steps = execResult.steps;
+      halted = execResult.halted;
+      diagnostics.push(...execResult.diagnostics);
+    }
   }
 
   const totalTimeMs = nowMs() - totalStart;
@@ -122,6 +159,9 @@ export function compile(
     codeTable: parseResult.codeTable,
     symbolTable,
     unusedSymbols,
+    assembly,
+    codegenTimeMs,
+    vmResult,
     output,
     steps,
     halted,

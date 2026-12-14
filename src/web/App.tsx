@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { compile, type CompilationResult } from '../core/compiler.js';
+import { AssemblyTab } from './components/AssemblyTab.js';
 import { AstTreeTab } from './components/AstTreeTab.js';
 import { CodeEditor } from './components/CodeEditor.js';
 import { CodeTableTab } from './components/CodeTableTab.js';
@@ -15,6 +16,7 @@ type InspectorTabId =
   | 'symbols'
   | 'codeTable'
   | 'ast'
+  | 'assembly'
   | 'metrics';
 
 function parseInputQueue(raw: string): string[] {
@@ -115,6 +117,11 @@ export function App() {
       id: 'ast',
       label: 'AST',
       badge: result.metrics.astNodeCount,
+    },
+    {
+      id: 'assembly',
+      label: 'Assembly',
+      badge: result.assembly ? result.assembly.instructions.length : undefined,
     },
     {
       id: 'metrics',
@@ -263,6 +270,13 @@ export function App() {
                 ast={result.ast}
                 nodeCount={result.metrics.astNodeCount}
                 depth={result.metrics.astDepth}
+              />
+            )}
+            {activeTab === 'assembly' && (
+              <AssemblyTab
+                result={result}
+                inputQueueText={inputQueueText}
+                useBrowserPrompt={useBrowserPrompt}
               />
             )}
             {activeTab === 'metrics' && (
